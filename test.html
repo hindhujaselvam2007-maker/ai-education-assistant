@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Education Assistant</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#faf7f2;
+  --card:#ffffff;
+  --primary:#2c2c54;
+  --accent:#e8a87c;
+  --text:#2d2d2d;
+  --muted:#8e8e93;
+  --border:#ede8e0;
+  --success:#27ae60;
+  --danger:#e74c3c;
+  --warn:#f39c12;
+  --shadow:0 4px 20px rgba(44,44,84,0.08);
+}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* PAGES */
+.page{display:none;}
+.page.active{display:block;}
+
+/* LOGIN */
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2c2c54,#474787);}
+.login-box{background:white;border-radius:24px;padding:40px;width:100%;max-width:480px;margin:20px;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.login-box h2{color:var(--primary);font-size:26px;margin-bottom:6px;}
+.login-box p{color:var(--muted);font-size:14px;margin-bottom:28px;}
+.login-logo{font-size:48px;text-align:center;margin-bottom:16px;}
+.form-group{margin-bottom:16px;}
+.form-group label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px;}
+.form-group input,.form-group select{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:12px;font-size:14px;background:var(--bg);outline:none;transition:border 0.2s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--primary);}
+.subject-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;}
+.subject-chip{padding:8px 12px;border:2px solid var(--border);border-radius:10px;font-size:13px;cursor:pointer;text-align:center;transition:all 0.2s;background:var(--bg);}
+.subject-chip.selected{border-color:var(--primary);background:var(--primary);color:white;}
+.login-btn{width:100%;padding:14px;background:linear-gradient(135deg,#2c2c54,#474787);color:white;border:none;border-radius:12px;font-size:16px;cursor:pointer;margin-top:8px;transition:all 0.2s;}
+.login-btn:hover{opacity:0.9;transform:translateY(-1px);}
+
+/* MAIN APP */
+.header{background:linear-gradient(135deg,#2c2c54,#474787);color:white;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.header-left h1{font-size:18px;}
+.header-left p{font-size:12px;opacity:0.7;margin-top:2px;}
+.header-right{display:flex;align-items:center;gap:12px;}
+.student-badge{background:rgba(255,255,255,0.15);padding:6px 14px;border-radius:20px;font-size:13px;}
+.logout-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.3);color:white;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12px;}
+
+/* HOME */
+#homePage{padding:24px 20px;max-width:900px;margin:0 auto;}
+.welcome-card{background:linear-gradient(135deg,#2c2c54,#474787);border-radius:20px;padding:28px;color:white;margin-bottom:24px;}
+.welcome-card h2{font-size:22px;margin-bottom:6px;}
+.welcome-card p{opacity:0.8;font-size:14px;}
+.stats-row{display:flex;gap:12px;margin-top:20px;}
+.stat-box{background:rgba(255,255,255,0.15);border-radius:12px;padding:12px 16px;flex:1;text-align:center;}
+.stat-box .num{font-size:24px;font-weight:bold;}
+.stat-box .lbl{font-size:11px;opacity:0.8;margin-top:2px;}
+.features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px;}
+.feature-card{background:white;border-radius:18px;padding:24px;cursor:pointer;border:2px solid transparent;transition:all 0.3s;box-shadow:var(--shadow);}
+.feature-card:hover{border-color:var(--primary);transform:translateY(-4px);}
+.feature-icon{font-size:36px;margin-bottom:12px;}
+.feature-card h3{font-size:15px;color:var(--primary);margin-bottom:6px;}
+.feature-card p{font-size:13px;color:var(--muted);line-height:1.5;}
+.feature-tag{display:inline-block;margin-top:10px;background:#f0eeff;color:var(--primary);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+
+/* NAV */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);padding:8px 0;z-index:100;}
+.bottom-nav.visible{display:flex;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:4px;color:var(--muted);font-size:11px;transition:color 0.2s;}
+.nav-item .nav-icon{font-size:22px;}
+.nav-item.active{color:var(--primary);}
+.back-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:white;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px;}
+
+/* CONTENT */
+.app-content{padding:20px;max-width:800px;margin:0 auto;padding-bottom:80px;}
+.card{background:white;border-radius:16px;padding:20px;margin-bottom:16px;border:1px solid var(--border);box-shadow:var(--shadow);}
+.card h3{color:var(--primary);margin-bottom:14px;font-size:15px;}
+input,select,textarea{width:100%;padding:11px 14px;margin:6px 0;border:1.5px solid var(--border);border-radius:10px;font-size:14px;background:var(--bg);outline:none;transition:border 0.2s;font-family:inherit;}
+input:focus,select:focus{border-color:var(--primary);}
+.btn{background:var(--primary);color:white;border:none;padding:12px 20px;border-radius:10px;cursor:pointer;font-size:14px;width:100%;margin-top:10px;transition:all 0.2s;}
+.btn:hover{opacity:0.9;}
+.btn-sm{padding:8px 14px;width:auto;font-size:13px;border-radius:8px;}
+.btn-accent{background:var(--accent);}
+
+/* CHATBOT */
+.chat-box{background:var(--bg);border-radius:14px;padding:16px;height:420px;overflow-y:auto;margin-bottom:12px;border:1.5px solid var(--border);}
+.user-msg{background:var(--primary);color:white;padding:10px 16px;border-radius:18px 18px 4px 18px;margin:10px 0;max-width:75%;margin-left:auto;font-size:14px;line-height:1.6;}
+.bot-msg{background:white;color:var(--text);border:1.5px solid var(--border);padding:14px 16px;border-radius:18px 18px 18px 4px;margin:10px 0;max-width:88%;font-size:14px;line-height:1.8;}
+.bot-msg p{margin-bottom:8px;}
+.bot-msg ul,.bot-msg ol{padding-left:20px;margin:8px 0;}
+.bot-msg li{margin-bottom:6px;}
+.bot-msg strong{color:var(--primary);}
+.step-block{background:#f0eeff;padding:10px 14px;border-radius:8px;margin:6px 0;border-left:3px solid var(--primary);}
+.similar-q-wrap{margin-top:10px;padding:10px;background:var(--bg);border-radius:10px;border:1px solid var(--border);}
+.similar-q-wrap p{font-size:12px;color:var(--muted);margin-bottom:6px;}
+.similar-q{display:inline-block;margin:3px;background:white;border:1px solid var(--border);padding:4px 10px;border-radius:20px;font-size:12px;cursor:pointer;transition:all 0.2s;}
+.similar-q:hover{background:var(--primary);color:white;}
+.attach-area{background:#f0eeff;border:2px dashed #b8aee8;border-radius:10px;padding:10px 16px;margin-bottom:10px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all 0.2s;}
+.attach-area:hover{background:#e8e0ff;}
+.input-row{display:flex;gap:10px;}
+.input-row input{margin:0;}
+.input-row button{background:var(--primary);color:white;border:none;padding:12px 18px;border-radius:10px;cursor:pointer;white-space:nowrap;font-size:14px;}
+.lang-toggle{display:flex;gap:8px;margin-bottom:12px;}
+.lang-btn{padding:6px 14px;border-radius:20px;border:1.5px solid var(--primary);background:white;cursor:pointer;font-size:13px;transition:all 0.2s;}
+.lang-btn.active{background:var(--primary);color:white;}
+
+/* PLANNER */
+.plan-item{background:white;border-radius:12px;padding:16px;margin-bottom:12px;border:1.5px solid var(--border);}
+.plan-missed{background:#fff3cd;border:1.5px solid var(--warn);border-radius:12px;padding:14px;margin-bottom:12px;}
+.ai-suggestion{background:var(--bg);border-left:3px solid var(--primary);padding:10px 14px;border-radius:0 10px 10px 0;margin-top:10px;font-size:13px;color:#4a5568;line-height:1.8;}
+.tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:bold;margin-left:8px;}
+.tag-high{background:#fee2e2;color:#dc2626;}
+.tag-med{background:#fef9c3;color:#ca8a04;}
+.tag-low{background:#dcfce7;color:#16a34a;}
+.reminder-badge{background:#e8f5e9;color:#27ae60;padding:4px 10px;border-radius:8px;font-size:12px;display:inline-block;margin-top:6px;}
+
+/* ATTENDANCE */
+.att-item{background:white;border-radius:12px;padding:16px;margin-bottom:12px;border:1.5px solid var(--border);}
+.progress-bar{background:#e5e7eb;border-radius:10px;height:12px;margin:8px 0;}
+.progress-fill{height:12px;border-radius:10px;transition:width 0.4s;}
+.att-buttons{display:flex;gap:10px;margin-top:10px;}
+.present-btn{background:#27ae60;color:white;border:none;padding:10px;border-radius:8px;cursor:pointer;flex:1;font-size:14px;}
+.absent-btn{background:#e74c3c;color:white;border:none;padding:10px;border-radius:8px;cursor:pointer;flex:1;font-size:14px;}
+.warning{background:#fee2e2;color:#dc2626;padding:8px 12px;border-radius:8px;margin-top:8px;font-size:13px;}
+.safe{background:#dcfce7;color:#16a34a;padding:8px 12px;border-radius:8px;margin-top:8px;font-size:13px;}
+
+/* LEARNING */
+.learn-item{background:white;border-radius:12px;padding:16px;margin-bottom:12px;border-left:4px solid var(--primary);}
+.learn-item.weak{border-left-color:#e74c3c;}
+.learn-item.strong{border-left-color:#27ae60;}
+.ai-learn{background:var(--bg);padding:10px 14px;border-radius:10px;margin-top:8px;font-size:13px;color:#4a5568;line-height:1.8;}
+.quiz-card{background:white;border-radius:14px;padding:20px;margin-bottom:12px;border:1.5px solid var(--border);}
+.quiz-option{padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;margin:6px 0;cursor:pointer;font-size:14px;transition:all 0.2s;}
+.quiz-option:hover{border-color:var(--primary);background:#f0eeff;}
+.quiz-option.correct{background:#dcfce7;border-color:#27ae60;color:#16a34a;}
+.quiz-option.wrong{background:#fee2e2;border-color:#e74c3c;color:#dc2626;}
+
+/* REMINDER POPUP */
+.reminder-popup{position:fixed;top:20px;right:20px;background:white;border-radius:14px;padding:16px 20px;box-shadow:0 8px 32px rgba(0,0,0,0.15);z-index:999;max-width:300px;border-left:4px solid var(--accent);display:none;animation:slideIn 0.3s ease;}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.reminder-popup h4{color:var(--primary);margin-bottom:4px;}
+.reminder-popup p{font-size:13px;color:var(--muted);}
+.reminder-close{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--muted);font-size:16px;}
+
+.thinking-dot{display:inline-block;animation:blink 1.2s infinite;}
+@keyframes blink{0%,100%{opacity:0.2}50%{opacity:1}}
+.section-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.section-tab{padding:8px 16px;border-radius:20px;border:1.5px solid var(--border);background:white;cursor:pointer;font-size:13px;transition:all 0.2s;}
+.section-tab.active{background:var(--primary);color:white;border-color:var(--primary);}
+</style>
+</head>
+<body>
+
+<!-- REMINDER POPUP -->
+<div class="reminder-popup" id="reminderPopup">
+  <span class="reminder-close" onclick="closeReminder()">✕</span>
+  <h4>⏰ Study Reminder!</h4>
+  <p id="reminderText"></p>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="page active">
+  <div class="login-box">
+    <div class="login-logo">🎓</div>
+    <h2>AI Education Assistant</h2>
+    <p>Your smart study companion</p>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="loginName" placeholder="Enter your name">
+    </div>
+    <div class="form-group">
+      <label>Academic Year</label>
+      <select id="loginYear">
+        <option value="1">1st Year</option>
+        <option value="2">2nd Year</option>
+        <option value="3">3rd Year</option>
+        <option value="4">4th Year</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Semester</label>
+      <select id="loginSem">
+        <option value="1">Semester 1</option>
+        <option value="2">Semester 2</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Select Your Subjects (choose all that apply)</label>
+      <div class="subject-grid" id="subjectGrid"></div>
+    </div>
+    <div class="form-group">
+      <label>Or add custom subject</label>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="customSubject" placeholder="eg: Data Structures" style="margin:0;">
+        <button onclick="addCustomSubject()" class="btn btn-sm" style="width:auto;margin:0;">Add</button>
+      </div>
+    </div>
+    <button class="login-btn" onclick="doLogin()">🚀 Start Learning</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="page">
+  <div class="header">
+    <div class="header-left">
+      <h1>🎓 AI Education Assistant</h1>
+      <p id="headerSub">Welcome back!</p>
+    </div>
+    <div class="header-right">
+      <span class="student-badge" id="studentBadge">Student</span>
+      <button class="back-btn" id="backBtn" onclick="goHome()" style="display:none;">← Home</button>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="homeScreen" class="page active">
+    <div id="homePage">
+      <div class="welcome-card">
+        <h2 id="welcomeName">Welcome! 👋</h2>
+        <p id="welcomeSub">Ready to study smart today?</p>
+        <div class="stats-row">
+          <div class="stat-box"><div class="num" id="statSubjects">0</div><div class="lbl">Subjects</div></div>
+          <div class="stat-box"><div class="num" id="statAttendance">-</div><div class="lbl">Avg Attendance</div></div>
+          <div class="stat-box"><div class="num" id="statPlans">0</div><div class="lbl">Study Plans</div></div>
+        </div>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card" onclick="openFeature('chatbot')">
+          <div class="feature-icon">💬</div>
+          <h3>AI Doubt Solver</h3>
+          <p>Ask doubts by text or image. Get step-by-step answers in English or Tamil.</p>
+          <span class="feature-tag">✨ AI Powered</span>
+        </div>
+        <div class="feature-card" onclick="openFeature('planner')">
+          <div class="feature-icon">📅</div>
+          <h3>Smart Study Planner</h3>
+          <p>AI creates daily timetable. Auto-adjusts if you miss a day. Sends reminders.</p>
+          <span class="feature-tag">🔔 Reminders</span>
+        </div>
+        <div class="feature-card" onclick="openFeature('attendance')">
+          <div class="feature-icon">📊</div>
+          <h3>Attendance Tracker</h3>
+          <p>Track attendance per subject. Alerts when below 75%.</p>
+          <span class="feature-tag">⚠️ Smart Alerts</span>
+        </div>
+        
+          <div class="feature-card" onclick="openFeature('learning')">
+          <div class="feature-icon">🧠</div>
+          <h3>Personalized Learning</h3>
+          <p>Weekly quiz, weak subject finder, improvement graphs.</p>
+          <span class="feature-tag">📈 Track Progress</span>
+        </div>
+        <div class="feature-card" onclick="openFeature('career')" style="grid-column:span 2;">
+          <div class="feature-icon">🚀</div>
+          <h3>AI Career Mentor</h3>
+          <p>Get personalized career roadmap, internship suggestions, certification recommendations for AI, Data Science, Web Development and more.</p>
+          <span class="feature-tag">💼 Career Guide</span>
+        </div>
+
+
+
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURE SCREENS -->
+  <div id="featureScreen" class="page">
+    <div class="bottom-nav" id="bottomNav">
+      <div class="nav-item active" onclick="showTab('chatbot',this)" data-tab="chatbot"><div class="nav-icon">💬</div>Chatbot</div>
+      <div class="nav-item" onclick="showTab('planner',this)" data-tab="planner"><div class="nav-icon">📅</div>Planner</div>
+      <div class="nav-item" onclick="showTab('attendance',this)" data-tab="attendance"><div class="nav-icon">📊</div>Attendance</div>
+     
+<div class="nav-item" onclick="showTab('learning',this)" data-tab="learning"><div class="nav-icon">🧠</div>Learning</div>
+      <div class="nav-item" onclick="showTab('career',this)" data-tab="career"><div class="nav-icon">🚀</div>Career</div>
+    </div>
+
+
+    <!-- CHATBOT -->
+    <div id="chatbot" class="app-content" style="display:none;">
+      <div class="card" style="padding:12px 16px;margin-bottom:10px;">
+        <div class="lang-toggle">
+          <span style="font-size:13px;color:var(--muted);align-self:center;">Language:</span>
+          <button class="lang-btn active" id="btnEn" onclick="setLang('english')">🇬🇧 English</button>
+          <button class="lang-btn" id="btnTa" onclick="setLang('tamil')">🇮🇳 Tamil</button>
+        </div>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="bot-msg">👋 Hi! I am your <strong>AI Study Assistant</strong>.<br>Ask me any doubt — type or attach an image! 📚</div>
+      </div>
+      <div class="attach-area" onclick="document.getElementById('fileInput').click()">
+        <span style="font-size:20px;">📎</span>
+        <span style="font-size:13px;color:#4a5568;">Attach Image / Notes Photo</span>
+        <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleFile(this)">
+      </div>
+      <div id="imagePreview"></div>
+      <div id="fileName" style="font-size:12px;color:var(--muted);margin-bottom:6px;"></div>
+      <div class="input-row">
+        <input type="text" id="chatInput" placeholder="Type your doubt..." onkeypress="if(event.key==='Enter')sendMessage()">
+        <button onclick="startVoice()" id="voiceBtn" style="background:#e8a87c;padding:12px 14px;border-radius:10px;border:none;cursor:pointer;font-size:18px;" title="Voice Input">🎤</button>
+        <button onclick="sendMessage()">Send ➤</button>
+      </div>
+      <div id="voiceStatus" style="font-size:12px;color:var(--muted);margin-top:6px;display:none;">🎤 Listening... speak now</div>
+    </div>
+
+    <!-- PLANNER -->
+    <div id="planner" class="app-content" style="display:none;">
+      <div class="section-tabs">
+        <div class="section-tab active" onclick="showSection('plannerAdd',this)">➕ Add Plan</div>
+        <div class="section-tab" onclick="showSection('plannerList',this)">📋 My Plans</div>
+      </div>
+      <div id="plannerAdd">
+        <div class="card">
+          <h3>📅 Create Study Plan</h3>
+          <select id="planSubject"><option value="">Select Subject</option></select>
+          
+          <label style="font-size:13px;color:var(--muted);margin-top:8px;display:block;">Exam Date</label>
+          <input type="date" id="planDeadline">
+          <select id="planPriority">
+            <option value="high">🔴 High Priority</option>
+            <option value="med" selected>🟡 Medium Priority</option>
+            <option value="low">🟢 Low Priority</option>
+          </select>
+          <input type="number" id="planHours" placeholder="Total study hours needed (eg: 5)" min="1" max="50">
+          <label style="font-size:13px;color:var(--muted);margin-top:8px;display:block;">Set Reminder Time</label>
+          <input type="time" id="planReminder">
+          <button class="btn" onclick="addPlan()">🤖 Create AI Study Schedule</button>
+        </div>
+      </div>
+      <div id="plannerList" style="display:none;">
+        <div id="planList"></div>
+        <div id="noPlans" style="text-align:center;color:var(--muted);padding:40px;">No plans yet. Add one!</div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div id="attendance" class="app-content" style="display:none;">
+      <div class="card">
+        <h3>📊 Your Subjects</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Subjects auto-filled from your profile. Add total classes below.</p>
+      </div>
+      <div id="attList"></div>
+    </div>
+
+    <!-- LEARNING -->
+    <div id="learning" class="app-content" style="display:none;">
+      <div class="section-tabs">
+        <div class="section-tab active" onclick="showSection('learnScores',this)">📝 Add Scores</div>
+        <div class="section-tab" onclick="showSection('learnQuiz',this)">🎯 Weekly Quiz</div>
+        <div class="section-tab" onclick="showSection('learnGraph',this)">📈 Progress</div>
+      </div>
+      <div id="learnScores">
+        <div class="card">
+          <h3>📝 Add Your Score</h3>
+          <select id="learnSubject"><option value="">Select Subject</option></select>
+          
+          <input type="number" id="learnScore" placeholder="Score (0-100)" min="0" max="100">
+          <button class="btn" onclick="addTopic()">Get AI Tips 🤖</button>
+        </div>
+        <div id="learnList"></div>
+      </div>
+      <div id="learnQuiz" style="display:none;">
+        <div class="card">
+          <h3>🎯 Weekly Quiz</h3>
+          <select id="quizSubject"><option value="">Select Subject for Quiz</option></select>
+          <button class="btn" onclick="startQuiz()">Start Quiz 🚀</button>
+        </div>
+        <div id="quizArea"></div>
+      </div>
+      <div id="learnGraph" style="display:none;">
+        <div class="card">
+          <h3>📈 Progress Graph</h3>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Your score history across topics</p>
+          <canvas id="progressChart" height="200"></canvas>
+        </div>
+        <div class="card">
+          <h3>⚠️ Weak Subjects</h3>
+          <div id="weakSubjects"></div>
+        </div>
+      </div>
+    </div>
+ <!-- CAREER -->
+    <div id="career" class="app-content" style="display:none;">
+      <div class="card" style="background:linear-gradient(135deg,#2c2c54,#474787);color:white;border:none;">
+        <div style="font-size:36px;margin-bottom:10px;">🚀</div>
+        <h3 style="color:white;font-size:18px;">AI Career Mentor</h3>
+        <p style="opacity:0.8;font-size:13px;margin-top:4px;">Get personalized career guidance, roadmaps, internships & certifications</p>
+      </div>
+
+      <div class="section-tabs">
+        <div class="section-tab active" onclick="showSection('careerRoadmap',this)">🗺️ Roadmap</div>
+        <div class="section-tab" onclick="showSection('careerIntern',this)">💼 Internships</div>
+        <div class="section-tab" onclick="showSection('careerCert',this)">🏆 Certifications</div>
+        <div class="section-tab" onclick="showSection('careerAsk',this)">💬 Ask Mentor</div>
+      </div>
+
+      <!-- ROADMAP -->
+      <div id="careerRoadmap">
+        <div class="card">
+          <h3>🗺️ Get Your Career Roadmap</h3>
+          <select id="careerField">
+            <option value="">Select Career Field</option>
+            <option value="Artificial Intelligence">🤖 Artificial Intelligence</option>
+            <option value="Data Science">📊 Data Science</option>
+            <option value="Web Development">🌐 Web Development</option>
+            <option value="Mobile App Development">📱 Mobile App Development</option>
+            <option value="Cybersecurity">🔐 Cybersecurity</option>
+            <option value="Cloud Computing">☁️ Cloud Computing</option>
+            <option value="DevOps">⚙️ DevOps</option>
+            <option value="Machine Learning">🧠 Machine Learning</option>
+            <option value="Full Stack Development">💻 Full Stack Development</option>
+            <option value="Blockchain">⛓️ Blockchain</option>
+          </select>
+          <select id="careerLevel">
+            <option value="beginner">🌱 Beginner (No experience)</option>
+            <option value="intermediate">📈 Intermediate (Some knowledge)</option>
+            <option value="advanced">🚀 Advanced (Working professional)</option>
+          </select>
+          <button class="btn" onclick="getCareerRoadmap()">🤖 Generate My Roadmap</button>
+        </div>
+        <div id="roadmapResult"></div>
+      </div>
+
+      <!-- INTERNSHIPS -->
+      <div id="careerIntern" style="display:none;">
+        <div class="card">
+          <h3>💼 Find Internships</h3>
+          <select id="internField">
+            <option value="">Select Field</option>
+            <option value="Artificial Intelligence">🤖 AI / ML</option>
+            <option value="Data Science">📊 Data Science</option>
+            <option value="Web Development">🌐 Web Development</option>
+            <option value="Mobile Development">📱 Mobile Development</option>
+            <option value="Cybersecurity">🔐 Cybersecurity</option>
+            <option value="Cloud Computing">☁️ Cloud Computing</option>
+          </select>
+          <select id="internType">
+            <option value="remote">🏠 Remote</option>
+            <option value="onsite">🏢 On-site (India)</option>
+            <option value="both">🌍 Both</option>
+          </select>
+          <button class="btn" onclick="getInternships()">🔍 Find Internships</button>
+        </div>
+        <div id="internResult"></div>
+      </div>
+
+      <!-- CERTIFICATIONS -->
+      <div id="careerCert" style="display:none;">
+        <div class="card">
+          <h3>🏆 Recommended Certifications</h3>
+          <select id="certField">
+            <option value="">Select Field</option>
+            <option value="Artificial Intelligence">🤖 AI / ML</option>
+            <option value="Data Science">📊 Data Science</option>
+            <option value="Web Development">🌐 Web Development</option>
+            <option value="Cloud Computing">☁️ Cloud Computing</option>
+            <option value="Cybersecurity">🔐 Cybersecurity</option>
+            <option value="DevOps">⚙️ DevOps</option>
+          </select>
+          <select id="certBudget">
+            <option value="free">🆓 Free only</option>
+            <option value="paid">💰 Paid (worth it)</option>
+            <option value="both">📋 Both free & paid</option>
+          </select>
+          <button class="btn" onclick="getCertifications()">🏆 Get Recommendations</button>
+        </div>
+        <div id="certResult"></div>
+      </div>
+
+      <!-- ASK MENTOR -->
+      <div id="careerAsk" style="display:none;">
+        <div class="card">
+          <h3>💬 Ask AI Career Mentor</h3>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Ask anything about your career — skills, salary, companies, future scope...</p>
+          <textarea id="careerQuestion" placeholder="eg: What skills should I learn for a job at Google? What is the salary for a Data Scientist in India?" style="height:100px;resize:none;"></textarea>
+          <button class="btn" onclick="askCareerMentor()">💬 Ask Mentor</button>
+        </div>
+        <div id="careerAskResult"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+
+
+const API='http://127.0.0.1:8000';
+let currentLang='english';
+let attachedImage=null,attachedImageType=null;
+let student={name:'',year:'',sem:'',subjects:[]};
+let plans=[],subjects=[],topics=[],quizQuestions=[],quizAnswers=[];
+let reminderTimers=[];
+let progressChart=null;
+
+// SUBJECT PRESETS
+const subjectPresets={
+  '1':['Engineering Mathematics I','Engineering Physics','Engineering Chemistry','Programming in C','Engineering Graphics'],
+  '2':['Engineering Mathematics II','Basic Electrical Engineering','Electronic Devices','Data Structures','Environmental Science'],
+  '3':['Discrete Mathematics','Digital Electronics','Computer Organization','OOP with Java','Database Management'],
+  '4':['Operating Systems','Computer Networks','Software Engineering','Design & Analysis of Algorithms','Web Technologies'],
+};
+
+function initSubjectGrid(){
+  const year=document.getElementById('loginYear').value;
+  const grid=document.getElementById('subjectGrid');
+  const presets=subjectPresets[year]||[];
+  grid.innerHTML=presets.map(s=>`<div class="subject-chip" onclick="toggleSubject(this,'${s}')">${s}</div>`).join('');
+}
+document.getElementById('loginYear').addEventListener('change',initSubjectGrid);
+initSubjectGrid();
+
+function toggleSubject(el,name){el.classList.toggle('selected');}
+
+function addCustomSubject(){
+  const val=document.getElementById('customSubject').value.trim();
+  if(!val)return;
+  const grid=document.getElementById('subjectGrid');
+  const chip=document.createElement('div');
+  chip.className='subject-chip selected';
+  chip.textContent=val;
+  chip.onclick=()=>chip.classList.toggle('selected');
+  grid.appendChild(chip);
+  document.getElementById('customSubject').value='';
+}
+
+function doLogin(){
+  const name=document.getElementById('loginName').value.trim();
+  if(!name){alert('Please enter your name!');return;}
+  const selected=[...document.querySelectorAll('.subject-chip.selected')].map(c=>c.textContent);
+  if(selected.length===0){alert('Please select at least one subject!');return;}
+  student={
+    name,
+    year:document.getElementById('loginYear').value,
+    sem:document.getElementById('loginSem').value,
+    subjects:selected
+  };
+  localStorage.setItem('eduStudent',JSON.stringify(student));
+  startApp();
+}
+
+function startApp(){
+  document.getElementById('loginPage').classList.remove('active');
+  document.getElementById('mainApp').classList.add('active');
+  document.getElementById('homeScreen').classList.add('active');
+  document.getElementById('welcomeName').textContent=`Welcome, ${student.name}! 👋`;
+  document.getElementById('welcomeSub').textContent=`Year ${student.year} • Semester ${student.sem} • ${student.subjects.length} Subjects`;
+  document.getElementById('studentBadge').textContent=student.name;
+  document.getElementById('headerSub').textContent=`Year ${student.year} | Sem ${student.sem}`;
+  document.getElementById('statSubjects').textContent=student.subjects.length;
+  populateSubjectDropdowns();
+  initAttendance();
+  checkReminders();
+  requestNotificationPermission();
+}
+
+function doLogout(){
+  localStorage.removeItem('eduStudent');
+  location.reload();
+}
+
+function populateSubjectDropdowns(){
+  ['planSubject','learnSubject','quizSubject'].forEach(id=>{
+    const sel=document.getElementById(id);
+    sel.innerHTML='<option value="">Select Subject</option>';
+    student.subjects.forEach(s=>{
+      const opt=document.createElement('option');
+      opt.value=s;opt.textContent=s;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+function initAttendance(){
+  if(subjects.length===0){
+    subjects=student.subjects.map(name=>({name,totalDays:0,present:0,attended:0,id:Date.now()+Math.random(),setup:false}));
+  }
+  renderAtt();
+}
+
+function openFeature(tab){
+  document.getElementById('homeScreen').classList.remove('active');
+  document.getElementById('featureScreen').classList.add('active');
+  document.getElementById('backBtn').style.display='block';
+  document.getElementById('bottomNav').classList.add('visible');
+  showTabDirect(tab);
+}
+function goHome(){
+  document.getElementById('homeScreen').classList.add('active');
+  document.getElementById('featureScreen').classList.remove('active');
+  document.getElementById('backBtn').style.display='none';
+  document.getElementById('bottomNav').classList.remove('visible');
+  updateHomeStats();
+}
+function updateHomeStats(){
+  document.getElementById('statPlans').textContent=plans.length;
+  const atts=subjects.filter(s=>s.attended>0);
+  if(atts.length>0){
+    const avg=Math.round(atts.reduce((a,s)=>a+Math.round(s.present/s.attended*100),0)/atts.length);
+    document.getElementById('statAttendance').textContent=avg+'%';
+  }
+}
+
+
+function showTabDirect(tab){
+  ['chatbot','planner','attendance','learning','career'].forEach(t=>{
+    document.getElementById(t).style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active',n.dataset.tab===tab);
+  });
+}
+function showTab(tab,el){
+  showTabDirect(tab);
+}
+function showSection(id,el){
+  const parent=el.closest('.app-content');
+  parent.querySelectorAll('.section-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['plannerAdd','plannerList','learnScores','learnQuiz','learnGraph','careerRoadmap','careerIntern','careerCert','careerAsk'].forEach(sid=>{
+    const el2=document.getElementById(sid);
+    if(el2)el2.style.display=sid===id?'block':'none';
+  });
+  if(id==='learnGraph')renderGraph();
+}
+
+// LANG
+function setLang(lang){
+  currentLang=lang;
+  document.getElementById('btnEn').classList.toggle('active',lang==='english');
+  document.getElementById('btnTa').classList.toggle('active',lang==='tamil');
+}
+
+// FORMAT
+function formatReply(text){
+  if(!text)return '';
+  text=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  text=text.replace(/\*(.*?)\*/g,'<em>$1</em>');
+  const lines=text.split('\n').filter(l=>l.trim()!=='');
+  let html='',inList=false;
+  for(let line of lines){
+    line=line.trim();
+    if(line.match(/^(Step\s*\d+|STEP\s*\d+)/i)){
+      if(inList){html+='</ul>';inList=false;}
+      html+=`<div class="step-block">📌 ${line}</div>`;
+    }else if(line.startsWith('* ')||line.startsWith('- ')||line.match(/^\d+[\.\)]\s/)){
+      if(!inList){html+='<ul>';inList=true;}
+      html+=`<li>${line.replace(/^[\*\-]\s+|^\d+[\.\)]\s+/,'')}</li>`;
+    }else{
+      if(inList){html+='</ul>';inList=false;}
+      html+=`<p>${line}</p>`;
+    }
+  }
+  if(inList)html+='</ul>';
+  return html;
+}
+
+// FILE ATTACH
+function handleFile(input){
+  const file=input.files[0];if(!file)return;
+  document.getElementById('fileName').textContent='📎 '+file.name;
+  attachedImageType=file.type;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    attachedImage=e.target.result.split(',')[1];
+    if(file.type.startsWith('image/')){
+      document.getElementById('imagePreview').innerHTML=`<img src="${e.target.result}" style="max-height:100px;border-radius:8px;border:1px solid #ddd;margin-bottom:6px;">`;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// CHATBOT
+async function sendMessage(){
+  const input=document.getElementById('chatInput');
+  const chatBox=document.getElementById('chatBox');
+  const msg=input.value.trim();
+  if(!msg&&!attachedImage)return;
+  const displayMsg=msg||'📎 Image sent';
+  chatBox.innerHTML+=`<div class="user-msg">${displayMsg}</div>`;
+  chatBox.innerHTML+=`<div class="bot-msg" id="thinking">🤔 Thinking <span class="thinking-dot">.</span><span class="thinking-dot" style="animation-delay:0.2s">.</span><span class="thinking-dot" style="animation-delay:0.4s">.</span></div>`;
+  input.value='';chatBox.scrollTop=chatBox.scrollHeight;
+  try{
+    const res=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,language:currentLang,image:attachedImage,image_type:attachedImageType})});
+    const data=await res.json();
+    document.getElementById('thinking').remove();
+    const simRes=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Give 3 similar short related questions to: "${msg}". Only questions, one per line, no numbering.`,language:currentLang})});
+    const simData=await simRes.json();
+    const sims=(simData.reply||'').split('\n').filter(q=>q.trim()).slice(0,3);
+    const simHtml=sims.length>0?`<div class="similar-q-wrap"><p>🔍 Try also:</p>${sims.map(q=>`<span class="similar-q" onclick="askSimilar('${q.replace(/'/g,"&#39;")}')">${q.trim()}</span>`).join('')}</div>`:'';
+    chatBox.innerHTML+=`<div class="bot-msg">🤖 ${formatReply(data.reply||data.error)}${simHtml}</div>`;
+  }catch(e){
+    document.getElementById('thinking').remove();
+    chatBox.innerHTML+=`<div class="bot-msg">❌ Error: ${e.message}</div>`;
+  }
+  attachedImage=null;attachedImageType=null;
+  document.getElementById('fileInput').value='';
+  document.getElementById('fileName').textContent='';
+  document.getElementById('imagePreview').innerHTML='';
+  chatBox.scrollTop=chatBox.scrollHeight;
+}
+function askSimilar(q){document.getElementById('chatInput').value=q;sendMessage();}
+
+// VOICE INPUT
+function startVoice(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    alert('Your browser does not support voice input. Please use Chrome!');
+    return;
+  }
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const recognition=new SpeechRecognition();
+  recognition.lang=currentLang==='tamil'?'ta-IN':'en-IN';
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+
+  const voiceBtn=document.getElementById('voiceBtn');
+  const voiceStatus=document.getElementById('voiceStatus');
+
+  recognition.onstart=()=>{
+    voiceBtn.textContent='🔴';
+    voiceBtn.style.background='#e74c3c';
+    voiceStatus.style.display='block';
+  };
+  recognition.onresult=e=>{
+    const transcript=e.results[0][0].transcript;
+    document.getElementById('chatInput').value=transcript;
+    voiceStatus.style.display='none';
+    voiceBtn.textContent='🎤';
+    voiceBtn.style.background='#e8a87c';
+    sendMessage();
+  };
+  recognition.onerror=e=>{
+    voiceStatus.style.display='none';
+    voiceBtn.textContent='🎤';
+    voiceBtn.style.background='#e8a87c';
+    alert('Voice error: '+e.error+'. Please try again!');
+  };
+  recognition.onend=()=>{
+    voiceStatus.style.display='none';
+    voiceBtn.textContent='🎤';
+    voiceBtn.style.background='#e8a87c';
+  };
+  recognition.start();
+}
+
+// PLANNER
+async function addPlan(){
+  const subject=document.getElementById('planSubject').value;
+  
+  const deadline=document.getElementById('planDeadline').value;
+  const priority=document.getElementById('planPriority').value;
+  const hours=document.getElementById('planHours').value;
+  const reminder=document.getElementById('planReminder').value;
+  if(!subject||!deadline||!hours){alert('Please fill all fields!');return;}
+  const daysLeft=Math.ceil((new Date(deadline)-new Date())/(1000*60*60*24));
+  const prompt=`Student study plan:\n- Subject: ${subject}\n- Exam date: ${deadline} (${daysLeft} days left)\n- Total hours needed: ${hours}\n- Priority: ${priority}\n\nCreate a day-by-day study schedule with emojis. If any day is missed, suggest how to redistribute. Keep it practical and motivating. Max 8 lines.`;
+const plan={subject,topic:'',deadline,priority,hours,daysLeft,reminder,id:Date.now(),suggestion:'⏳ Creating AI schedule...',missed:false};
+  plans.unshift(plan);
+  renderPlans();
+  if(reminder)setReminder(plan);
+  const res=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt})});
+  const data=await res.json();
+  plan.suggestion=formatReply(data.reply);
+  renderPlans();
+  document.getElementById('planSubject').value='';
+  document.getElementById('planTopic').value='';
+  document.getElementById('planDeadline').value='';
+  document.getElementById('planHours').value='';
+  document.getElementById('planReminder').value='';
+  showSection('plannerList',document.querySelector('.section-tab:nth-child(2)'));
+}
+
+function markMissed(id){
+  const plan=plans.find(p=>p.id===id);
+  if(!plan)return;
+  plan.missed=true;
+  const prompt=`Student missed a study day for ${plan.subject} - ${plan.topic}. Exam is on ${plan.deadline} (${plan.daysLeft} days left). Remaining hours: ${plan.hours}. Create an adjusted recovery schedule. Be encouraging. Max 6 lines with emojis.`;
+  fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt})}).then(r=>r.json()).then(data=>{plan.suggestion=formatReply(data.reply);renderPlans();});
+}
+
+function renderPlans(){
+  const list=document.getElementById('planList');
+  const noPlans=document.getElementById('noPlans');
+  if(plans.length===0){noPlans.style.display='block';list.innerHTML='';return;}
+  noPlans.style.display='none';
+  const tagClass={high:'tag-high',med:'tag-med',low:'tag-low'};
+  const tagLabel={high:'🔴 High',med:'🟡 Medium',low:'🟢 Low'};
+  list.innerHTML=plans.map(p=>`
+    <div class="${p.missed?'plan-missed':'plan-item'}">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><strong>${p.subject}</strong> — ${p.topic}<span class="tag ${tagClass[p.priority]}">${tagLabel[p.priority]}</span></div>
+        <div style="font-size:12px;color:var(--muted);">📅 ${p.deadline} · ${p.daysLeft}d</div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px;">⏱ ${p.hours}h needed ${p.reminder?`<span class="reminder-badge">⏰ Reminder: ${p.reminder}</span>`:''}</div>
+      <div class="ai-suggestion">🤖 ${p.suggestion}</div>
+      ${!p.missed?`<button onclick="markMissed(${p.id})" class="btn btn-sm" style="background:#f39c12;margin-top:10px;width:auto;">😓 Missed a day? Adjust plan</button>`:'<div style="color:#f39c12;font-size:13px;margin-top:6px;">⚠️ Plan adjusted for missed day</div>'}
+    </div>`).join('');
+}
+
+// REMINDERS
+function setReminder(plan){
+  const now=new Date();
+  const [h,m]=plan.reminder.split(':').map(Number);
+  const reminderTime=new Date();
+  reminderTime.setHours(h,m,0,0);
+  let diff=reminderTime-now;
+  if(diff<0)diff+=86400000;
+  
+  console.log('Reminder set! Fires in',diff,'ms');
+  
+  const timer=setTimeout(()=>{
+    const msg=`📚 Time to study ${plan.subject} - ${plan.topic}! Exam on ${plan.deadline}.`;
+    
+    // Browser popup (in-app)
+    showReminder(msg);
+    
+    // OS Notification
+    if('Notification' in window && Notification.permission==='granted'){
+      new Notification('📚 Study Reminder!',{
+        body:`${plan.subject} - ${plan.topic}\nExam: ${plan.deadline}`,
+        icon:'https://cdn-icons-png.flaticon.com/512/3976/3976626.png'
+      });
+    }
+  }, diff);
+  reminderTimers.push(timer);
+}
+
+
+function checkReminders(){
+  plans.forEach(p=>{if(p.reminder)setReminder(p);});
+}
+function showReminder(text){
+  document.getElementById('reminderText').textContent=text;
+  document.getElementById('reminderPopup').style.display='block';
+  setTimeout(closeReminder,8000);
+}
+function closeReminder(){document.getElementById('reminderPopup').style.display='none';}
+
+// ATTENDANCE
+function setupSubject(id){
+  const total=parseInt(document.getElementById('total_'+id).value);
+  if(!total||total<1)return alert('Enter valid total days!');
+  subjects=subjects.map(s=>s.id===id?{...s,totalDays:total,setup:true}:s);
+  renderAtt();
+}
+function markAtt(id,status){
+  const s=subjects.find(sub=>sub.id===id);
+  if(!s)return;
+  if(s.attended>=s.totalDays){
+    alert('⚠️ All '+s.totalDays+' classes already marked! Cannot add more.');
+    return;
+  }
+  subjects=subjects.map(sub=>sub.id===id?{...sub,present:sub.present+(status==='present'?1:0),attended:sub.attended+1}:sub);
+  renderAtt();
+}
+
+
+function renderAtt(){
+  document.getElementById('attList').innerHTML=subjects.map(s=>{
+    const pct=s.attended===0?0:Math.round((s.present/s.attended)*100);
+    const color=pct>=75?'#27ae60':'#e74c3c';
+    const classesLeft=s.totalDays-s.attended;
+    const needed=Math.ceil(0.75*s.totalDays-s.present);
+    const canSkip=Math.floor(s.present-0.75*s.attended);
+    return `<div class="att-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="color:var(--primary);">${s.name}</h3>
+        <strong style="color:${color};font-size:24px;">${pct}%</strong>
+      </div>
+      ${!s.setup?`
+        <div style="display:flex;gap:8px;margin:10px 0;">
+          <input type="number" id="total_${s.id}" placeholder="Total class days" style="margin:0;" min="1">
+          <button onclick="setupSubject(${s.id})" class="btn btn-sm" style="width:auto;margin:0;">Set</button>
+        </div>`:
+        `<div style="font-size:13px;color:var(--muted);margin:6px 0;">Present: ${s.present} / Held: ${s.attended} / Total: ${s.totalDays} · Left: ${classesLeft}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${color};"></div></div>
+        ${pct<75?`<div class="warning">⚠️ Below 75%! Attend ${needed>0?needed:0} more classes to reach 75%. Classes left: ${classesLeft}</div>`:`<div class="safe">✅ You can skip ${canSkip>0?canSkip:0} more classes and still maintain 75%.</div>`}
+        <div class="att-buttons">
+          <button class="present-btn" onclick="markAtt(${s.id},'present')">✓ Present</button>
+          <button class="absent-btn" onclick="markAtt(${s.id},'absent')">✗ Absent</button>
+        </div>`}
+    </div>`;
+  }).join('');
+}
+
+// LEARNING
+async function addTopic(){
+  const subject=document.getElementById('learnSubject').value;
+  
+  const score=parseInt(document.getElementById('learnScore').value);
+  if(!subject||isNaN(score)){alert('Fill all fields!');return;}
+const t={subject,topic:'',score,id:Date.now(),date:new Date().toLocaleDateString(),suggestion:'⏳ Getting AI tips...'};
+
+
+  topics.unshift(t);
+  renderTopics();
+  const prompt=`Student scored ${score}/100 in ${subject}. Give exactly 3 specific improvement tips with emojis. Numbered list. Short and practical.`;
+
+
+
+  const res=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt})});
+  const data=await res.json();
+  t.suggestion=formatReply(data.reply);
+  renderTopics();
+  document.getElementById('learnSubject').value='';
+  
+  document.getElementById('learnScore').value='';
+}
+function renderTopics(){
+  document.getElementById('learnList').innerHTML=topics.map(t=>{
+    const weak=t.score<50;
+    return `<div class="learn-item ${weak?'weak':'strong'}">
+      <div style="display:flex;justify-content:space-between;">
+        <div><strong>${t.subject}</strong> — ${t.topic}<br><span style="font-size:12px;color:var(--muted);">${t.date}</span></div>
+        <div style="color:${weak?'#e74c3c':'#27ae60'};font-weight:bold;">${t.score}/100 ${weak?'⚠️':'✅'}</div>
+      </div>
+      <div class="ai-learn">🤖 ${t.suggestion}</div>
+    </div>`;
+  }).join('');
+}
+
+// QUIZ
+async function startQuiz(){
+  const subject=document.getElementById('quizSubject').value;
+  if(!subject){alert('Select a subject!');return;}
+  document.getElementById('quizArea').innerHTML=`<div class="quiz-card">🤖 Generating quiz for ${subject}...</div>`;
+  const prompt=`Create a 5-question multiple choice quiz for ${subject}. Format EXACTLY like this for each question:\nQ: [question]\nA) [option]\nB) [option]\nC) [option]\nD) [option]\nANS: [correct letter]\n\nSeparate each question with ---`;
+  const res=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt})});
+  const data=await res.json();
+  parseAndShowQuiz(data.reply,subject);
+}
+function parseAndShowQuiz(text,subject){
+  const blocks=text.split('---').filter(b=>b.trim());
+  quizQuestions=[];
+  for(const block of blocks){
+    const lines=block.trim().split('\n').filter(l=>l.trim());
+    const qLine=lines.find(l=>l.startsWith('Q:'));
+    const aLine=lines.find(l=>l.startsWith('A)'));
+    const bLine=lines.find(l=>l.startsWith('B)'));
+    const cLine=lines.find(l=>l.startsWith('C)'));
+    const dLine=lines.find(l=>l.startsWith('D)'));
+    const ansLine=lines.find(l=>l.startsWith('ANS:'));
+    if(qLine&&aLine&&ansLine){
+      quizQuestions.push({
+        q:qLine.replace('Q:','').trim(),
+        options:[aLine,bLine||'',cLine||'',dLine||''].filter(Boolean),
+        ans:ansLine.replace('ANS:','').trim()
+      });
+    }
+  }
+  if(quizQuestions.length===0){document.getElementById('quizArea').innerHTML='<div class="quiz-card">❌ Could not generate quiz. Try again.</div>';return;}
+  quizAnswers=new Array(quizQuestions.length).fill(null);
+  renderQuiz(subject);
+}
+function renderQuiz(subject){
+  const letters=['A','B','C','D'];
+  document.getElementById('quizArea').innerHTML=`
+    <div class="quiz-card"><h3>🎯 ${subject} Quiz</h3></div>
+    ${quizQuestions.map((q,i)=>`
+      <div class="quiz-card" id="q_${i}">
+        <p style="font-weight:600;margin-bottom:12px;">${i+1}. ${q.q}</p>
+        ${q.options.map((opt,j)=>`<div class="quiz-option" onclick="selectAnswer(${i},${j},'${letters[j]}')">${opt}</div>`).join('')}
+        <div id="qfeedback_${i}" style="margin-top:8px;font-size:13px;"></div>
+      </div>`).join('')}
+    <button class="btn" onclick="submitQuiz()">Submit Quiz ✅</button>`;
+}
+function selectAnswer(qIdx,optIdx,letter){
+  quizAnswers[qIdx]=letter;
+  const qCard=document.getElementById('q_'+qIdx);
+  qCard.querySelectorAll('.quiz-option').forEach(o=>o.classList.remove('selected'));
+  qCard.querySelectorAll('.quiz-option')[optIdx].style.background='#f0eeff';
+  qCard.querySelectorAll('.quiz-option')[optIdx].style.borderColor='var(--primary)';
+}
+function submitQuiz(){
+  let score=0;
+  quizQuestions.forEach((q,i)=>{
+    const opts=document.getElementById('q_'+i).querySelectorAll('.quiz-option');
+    const letters=['A','B','C','D'];
+    const correct=letters.indexOf(q.ans);
+    opts.forEach((o,j)=>{
+      o.style.background='';o.style.borderColor='';
+      if(j===correct)o.classList.add('correct');
+      else if(quizAnswers[i]===letters[j]&&letters[j]!==q.ans)o.classList.add('wrong');
+    });
+    if(quizAnswers[i]===q.ans)score++;
+    document.getElementById('qfeedback_'+i).innerHTML=quizAnswers[i]===q.ans?'✅ Correct!':'❌ Correct answer: '+q.ans;
+  });
+  const pct=Math.round(score/quizQuestions.length*100);
+  document.getElementById('quizArea').insertAdjacentHTML('beforeend',`
+    <div class="quiz-card" style="text-align:center;background:${pct>=60?'#dcfce7':'#fee2e2'};">
+      <div style="font-size:36px;">${pct>=60?'🎉':'😅'}</div>
+      <h3>Score: ${score}/${quizQuestions.length} (${pct}%)</h3>
+      <p style="margin-top:6px;">${pct>=60?'Great job! Keep it up!':'Need more practice. Review the topics!'}</p>
+    </div>`);
+}
+
+// PROGRESS GRAPH
+function renderGraph(){
+  const ctx=document.getElementById('progressChart').getContext('2d');
+  if(progressChart)progressChart.destroy();
+  const recent=topics.slice(0,10).reverse();
+  if(recent.length===0){
+    document.getElementById('progressChart').insertAdjacentHTML('afterend','<p style="text-align:center;color:var(--muted);">Add scores to see graph</p>');
+    return;
+  }
+  progressChart=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:recent.map(t=>t.topic.substring(0,10)),
+      datasets:[{
+        label:'Score',
+        data:recent.map(t=>t.score),
+        borderColor:'#2c2c54',
+        backgroundColor:'rgba(44,44,84,0.1)',
+        borderWidth:2,pointRadius:5,
+        pointBackgroundColor:'#e8a87c',
+        tension:0.4,fill:true
+      }]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}}
+  });
+  const weak=topics.filter(t=>t.score<50);
+  document.getElementById('weakSubjects').innerHTML=weak.length===0?
+    '<p style="color:#27ae60;">✅ No weak subjects! Great work!</p>':
+    weak.map(t=>`<div style="padding:8px 12px;background:#fee2e2;border-radius:8px;margin-bottom:8px;">⚠️ <strong>${t.subject}</strong> — ${t.topic} (${t.score}/100)</div>`).join('');
+}
+// REQUEST NOTIFICATION PERMISSION
+function requestNotificationPermission(){
+  if('Notification' in window){
+    Notification.requestPermission().then(perm=>{
+      console.log('Notification permission:',perm);
+    });
+  }
+}
+
+// CAREER MENTOR
+async function getCareerRoadmap(){
+  const field=document.getElementById('careerField').value;
+  const level=document.getElementById('careerLevel').value;
+  if(!field){alert('Select a career field!');return;}
+  document.getElementById('roadmapResult').innerHTML=`<div class="card">⏳ Creating your ${field} roadmap...</div>`;
+  const prompt=`Create a detailed career roadmap for ${field} for a ${level} student in India. Include:
+1. 📚 Skills to learn (in order)
+2. 🛠️ Tools & Technologies
+3. 📅 Timeline (month by month for 6 months)
+4. 🎯 First job titles to target
+5. 💰 Expected salary in India
+Use emojis, bullet points, make it motivating and practical.`;
+  const res=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt})});
+  const data=await res.json();
+  document.getElementById('roadmapResult').innerHTML=`
+    <div class="card">
+      <h3>🗺️ Your ${field} Roadmap</h3>
+      <div style="line-height:1.8;font-size:14px;">${formatReply(data.reply)}</div>
+    </div>`;
+}
+
+async function getInternships(){
+  const field=document.getElementById('internField').value;
+  const type=document.getElementById('internType').value;
+  if(!field){alert('Select a field!');return;}
+  document.getElementById('internResult').innerHTML=`<div class="card">⏳ Finding internships...</div>`;
+  const prompt=`Suggest 5 best ways to find ${field} internships in India (${type}). For each, mention:
+- Platform/Company name
+- How to apply
+- What skills are needed
+- Stipend range
+Include platforms like LinkedIn, Internshala, Naukri, GitHub, company websites. Use emojis and bullet points.`;
+  const res=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt})});
+  const data=await res.json();
+  document.getElementById('internResult').innerHTML=`
+    <div class="card">
+      <h3>💼 ${field} Internships</h3>
+      <div style="line-height:1.8;font-size:14px;">${formatReply(data.reply)}</div>
+    </div>`;
+}
+
+async function getCertifications(){
+  const field=document.getElementById('certField').value;
+  const budget=document.getElementById('certBudget').value;
+  if(!field){alert('Select a field!');return;}
+  document.getElementById('certResult').innerHTML=`<div class="card">⏳ Finding certifications...</div>`;
+  const prompt=`Recommend top 5 ${budget} certifications for ${field} in 2024. For each certification mention:
+- 🏆 Certificate name
+- 🏫 Platform (Coursera, Google, Microsoft, AWS, etc.)
+- ⏱️ Duration
+- 💰 Cost (free or price)
+- ⭐ Why it's valuable
+Use emojis and make it easy to understand for Indian students.`;
+  const res=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt})});
+  const data=await res.json();
+  document.getElementById('certResult').innerHTML=`
+    <div class="card">
+      <h3>🏆 ${field} Certifications</h3>
+      <div style="line-height:1.8;font-size:14px;">${formatReply(data.reply)}</div>
+    </div>`;
+}
+
+async function askCareerMentor(){
+  const question=document.getElementById('careerQuestion').value.trim();
+  if(!question){alert('Type your question!');return;}
+  document.getElementById('careerAskResult').innerHTML=`<div class="card">⏳ Mentor is thinking...</div>`;
+  const prompt=`You are an experienced AI Career Mentor for Indian students. Answer this career question in detail with practical advice, real examples, and actionable steps. Use emojis.\n\nQuestion: ${question}`;
+  const res=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:prompt})});
+  const data=await res.json();
+  document.getElementById('careerAskResult').innerHTML=`
+    <div class="card">
+      <h3>🤖 Mentor's Advice</h3>
+      <div style="line-height:1.8;font-size:14px;">${formatReply(data.reply)}</div>
+    </div>`;
+  document.getElementById('careerQuestion').value='';
+}
+
+// AUTO LOAD
+</script>
+</body>
+</html>
