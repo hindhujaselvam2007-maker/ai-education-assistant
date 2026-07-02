@@ -165,7 +165,8 @@ input:focus,select:focus{border-color:var(--primary);}
 <!-- LOGIN PAGE -->
 <div id="loginPage" class="page active">
   <div class="login-box">
-    <div class="login-logo">🎓</div>
+   
+<div class="login-logo">🎓</div>
     <h2>AI Education Assistant</h2>
     <p>Your smart study companion</p>
     <div class="form-group">
@@ -173,46 +174,194 @@ input:focus,select:focus{border-color:var(--primary);}
       <input type="text" id="loginName" placeholder="Enter your name">
     </div>
     <div class="form-group">
-      <label>Academic Year</label>
-      <select id="loginYear">
-        <option value="1">1st Year</option>
-        <option value="2">2nd Year</option>
-        <option value="3">3rd Year</option>
-        <option value="4">4th Year</option>
-      </select>
+      <label>I am a</label>
+      <div style="display:flex;gap:12px;margin-top:6px;">
+        <div class="subject-chip selected" id="typeCollege" onclick="selectType('college')" style="flex:1;padding:14px;text-align:center;font-size:15px;">🎓 College Student</div>
+        <div class="subject-chip" id="typeSchool" onclick="selectType('school')" style="flex:1;padding:14px;text-align:center;font-size:15px;">🏫 School Student</div>
+      </div>
     </div>
-    <div class="form-group">
-      <label>Semester</label>
-      <select id="loginSem">
-        <option value="1">Semester 1</option>
-        <option value="2">Semester 2</option>
-      </select>
+    <div id="collegeFields">
+      <div class="form-group">
+        <label>Academic Year</label>
+        <select id="loginYear">
+          <option value="1">1st Year</option>
+          <option value="2">2nd Year</option>
+          <option value="3">3rd Year</option>
+          <option value="4">4th Year</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Semester</label>
+        <select id="loginSem">
+          <option value="1">Semester 1</option>
+          <option value="2">Semester 2</option>
+        </select>
+      </div>
+    </div>
+    <div id="schoolFields" style="display:none;">
+      <div class="form-group">
+        <label>Class</label>
+        <select id="loginClass">
+          <option value="6">Class 6</option>
+          <option value="7">Class 7</option>
+          <option value="8">Class 8</option>
+          <option value="9">Class 9</option>
+          <option value="10">Class 10</option>
+          <option value="11">Class 11</option>
+          <option value="12">Class 12</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Stream (for Class 11 & 12)</label>
+        <select id="loginStream">
+          <option value="science">Science (PCM)</option>
+          <option value="sciencebio">Science (PCB)</option>
+          <option value="commerce">Commerce</option>
+          <option value="arts">Arts</option>
+        </select>
+      </div>
     </div>
     <div class="form-group">
       <label>Select Your Subjects (choose all that apply)</label>
       <div class="subject-grid" id="subjectGrid"></div>
     </div>
+
+
     <div class="form-group">
-      <label>Or add custom subject</label>
-      <div style="display:flex;gap:8px;">
-        <input type="text" id="customSubject" placeholder="eg: Data Structures" style="margin:0;">
-        <button onclick="addCustomSubject()" class="btn btn-sm" style="width:auto;margin:0;">Add</button>
-      </div>
-    </div>
-    <button class="login-btn" onclick="doLogin()">🚀 Start Learning</button>
-  </div>
-</div>
+
+<p style="font-size:13px;color:var(--muted);margin-bottom:8px;">Select one or more fields:</p>
+          <div class="subject-grid" id="careerFieldGrid">
+            <div class="subject-chip" onclick="toggleCareer(this,'Artificial Intelligence')">🤖 AI</div>
+            <div class="subject-chip" onclick="toggleCareer(this,'Data Science')">📊 Data Science</div>
+            <div class="subject-chip" onclick="toggleCareer(this,'Web Development')">🌐 Web Dev</div>
+            <div class="subject-chip" onclick="toggleCareer(this,'Mobile App Development')">📱 Mobile Dev</div>
+            <div class="subject-chip" onclick="toggleCareer(this,'Cybersecurity')">🔐 Cybersecurity</div>
+            <div class="subject-chip" onclick="toggleCareer(this,'Cloud Computing')">☁️ Cloud</div>
+            <div class="subject-chip" onclick="toggleCareer(this,'DevOps')">⚙️ DevOps</div>
+            <div class="subject-chip" onclick="toggleCareer(this,'Machine Learning')">🧠 ML</div>
+            <div class="subject-chip" onclick="toggleCareer(this,'Full Stack Development')">💻 Full Stack</div>
+            <div class="subject-chip" onclick="toggleCareer(this,'Blockchain')">⛓️ Blockchain</div>
+          </div>
+
+<p style="font-size:13px;color:var(--muted);margin-bottom:8px;">Select fields:</p>
+          <div class="subject-grid" id="internFieldGrid">
+            <div class="subject-chip" onclick="toggleChip(this)">🤖 AI / ML</div>
+            <div class="subject-chip" onclick="toggleChip(this)">📊 Data Science</div>
+            <div class="subject-chip" onclick="toggleChip(this)">🌐 Web Development</div>
+            <div class="subject-chip" onclick="toggleChip(this)">📱 Mobile Dev</div>
+            <div class="subject-chip" onclick="toggleChip(this)">🔐 Cybersecurity</div>
+            <div class="subject-chip" onclick="toggleChip(this)">☁️ Cloud Computing</div>
+          </div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">Select fields:</p>
+          <div class="subject-grid" id="certFieldGrid">
+            <div class="subject-chip" onclick="toggleChip(this)">🤖 AI / ML</div>
+            <div class="subject-chip" onclick="toggleChip(this)">📊 Data Science</div>
+            <div class="subject-chip" onclick="toggleChip(this)">🌐 Web Development</div>
+            <div class="subject-chip" onclick="toggleChip(this)">☁️ Cloud Computing</div>
+            <div class="subject-chip" onclick="toggleChip(this)">🔐 Cybersecurity</div>
+            <div class="subject-chip" onclick="toggleChip(this)">⚙️ DevOps</div>
+          </div>
+
+      // STUDENT TYPE
+let studentType='college';
+function selectType(type){
+  studentType=type;
+  document.getElementById('typeCollege').classList.toggle('selected',type==='college');
+  document.getElementById('typeSchool').classList.toggle('selected',type==='school');
+  document.getElementById('collegeFields').style.display=type==='college'?'block':'none';
+  document.getElementById('schoolFields').style.display=type==='school'?'block':'none';
+  initSubjectGrid();
+}
+
+// CAREER MULTI SELECT
+let selectedCareerFields=[];
+function toggleCareer(el,field){
+  el.classList.toggle('selected');
+  if(el.classList.contains('selected')){
+    if(!selectedCareerFields.includes(field))selectedCareerFields.push(field);
+  }else{
+    selectedCareerFields=selectedCareerFields.filter(f=>f!==field);
+  }
+}
+function toggleChip(el){el.classList.toggle('selected');}
+
+// SUBJECT PRESETS    
 
 <!-- MAIN APP -->
 <div id="mainApp" class="page">
   <div class="header">
     <div class="header-left">
-      <h1>🎓 AI Education Assistant</h1>
-      <p id="headerSub">Welcome back!</p>
+
+const subjectPresets={
+  'college_1':['Engineering Mathematics I','Engineering Physics','Engineering Chemistry','Programming in C','Engineering Graphics'],
+  'college_2':['Engineering Mathematics II','Basic Electrical Engineering','Electronic Devices','Data Structures','Environmental Science'],
+  'college_3':['Discrete Mathematics','Digital Electronics','Computer Organization','OOP with Java','Database Management'],
+  'college_4':['Operating Systems','Computer Networks','Software Engineering','Design & Analysis of Algorithms','Web Technologies'],
+  'school_6':['Mathematics','Science','English','Social Science','Hindi'],
+  'school_7':['Mathematics','Science','English','Social Science','Hindi'],
+  'school_8':['Mathematics','Science','English','Social Science','Hindi'],
+  'school_9':['Mathematics','Science','English','Social Science','Hindi','Sanskrit'],
+  'school_10':['Mathematics','Science','English','Social Science','Hindi','Sanskrit'],
+  'school_11_science':['Physics','Chemistry','Mathematics','Biology','English','Computer Science'],
+  'school_11_sciencebio':['Physics','Chemistry','Biology','English','Computer Science'],
+  'school_11_commerce':['Accountancy','Business Studies','Economics','English','Mathematics'],
+  'school_11_arts':['History','Geography','Political Science','Economics','English'],
+  'school_12_science':['Physics','Chemistry','Mathematics','Biology','English','Computer Science'],
+  'school_12_sciencebio':['Physics','Chemistry','Biology','English','Computer Science'],
+  'school_12_commerce':['Accountancy','Business Studies','Economics','English','Mathematics'],
+  'school_12_arts':['History','Geography','Political Science','Economics','English'],
+};
+
+
+
+
+<h1>🎓 AI Education Assistant</h1>
+function initSubjectGrid(){
+  const year=document.getElementById('loginYear').value;
+  const grid=document.getElementById('subjectGrid');
+  const presets=subjectPresets[year]||[];
+  grid.innerHTML=presets.map(s=>`<div class="subject-chip" onclick="toggleSubject(this,'${s}')">${s}</div>`).join('');
+}
+document.getElementById('loginYear').addEventListener('change',initSubjectGrid);
+initSubjectGrid();<p id="headerSub">Welcome back!</p>
     </div>
     <div class="header-right">
-      <span class="student-badge" id="studentBadge">Student</span>
-      <button class="back-btn" id="backBtn" onclick="goHome()" style="display:none;">← Home</button>
+
+
+function initSubjectGrid(){
+  const grid=document.getElementById('subjectGrid');
+  let key='';
+  if(studentType==='college'){
+    const year=document.getElementById('loginYear').value;
+    key='college_'+year;
+  }else{
+    const cls=document.getElementById('loginClass').value;
+    const stream=document.getElementById('loginStream').value;
+    key=parseInt(cls)>=11?`school_${cls}_${stream}`:`school_${cls}`;
+  }
+  const presets=subjectPresets[key]||[];
+  grid.innerHTML=presets.map(s=>`<div class="subject-chip" onclick="toggleSubject(this,'${s}')">${s}</div>`).join('');
+}
+document.getElementById('loginYear').addEventListener('change',initSubjectGrid);
+initSubjectGrid();
+
+
+<span class="student-badge" id="studentBadge">Student</span>
+
+student={
+    name,
+    type:studentType,
+    year:studentType==='college'?document.getElementById('loginYear').value:'',
+    sem:studentType==='college'?document.getElementById('loginSem').value:'',
+    class:studentType==='school'?document.getElementById('loginClass').value:'',
+    subjects:selected
+  };
+
+
+
+
+document.getElementById('loginYear').addEventListener('change',initSubjectGrid);
+initSubjectGrid();<button class="back-btn" id="backBtn" onclick="goHome()" style="display:none;">← Home</button>
       <button class="logout-btn" onclick="doLogout()">Logout</button>
     </div>
   </div>
@@ -230,7 +379,18 @@ input:focus,select:focus{border-color:var(--primary);}
         </div>
       </div>
       <div class="features-grid">
-        <div class="feature-card" onclick="openFeature('chatbot')">
+
+
+async function getCareerRoadmap(){
+  const level=document.getElementById('careerLevel').value;
+  if(selectedCareerFields.length===0){alert('Select at least one career field!');return;}
+  const field=selectedCareerFields.join(', ');
+  document.getElementById('roadmapResult').innerHTML=`<div class="card">⏳ Creating your roadmap...</div>`;
+  const prompt=`Create a detailed career roadmap for ${field} for a ${level} student in India.
+
+
+  
+  <div class="feature-card" onclick="openFeature('chatbot')">
           <div class="feature-icon">💬</div>
           <h3>AI Doubt Solver</h3>
           <p>Ask doubts by text or image. Get step-by-step answers in English or Tamil.</p>
@@ -342,8 +502,26 @@ input:focus,select:focus{border-color:var(--primary);}
     <div id="attendance" class="app-content" style="display:none;">
       <div class="card">
         <h3>📊 Your Subjects</h3>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Subjects auto-filled from your profile. Add total classes below.</p>
-      </div>
+
+
+
+  async function getInternships(){
+  const selected=[...document.querySelectorAll('#internFieldGrid .subject-chip.selected')].map(c=>c.textContent.trim());
+  if(selected.length===0){alert('Select at least one field!');return;}
+  const field=selected.join(', ');
+  const type=document.getElementById('internType').value;
+  
+  <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Subjects auto-filled from your profile. Add total classes below.</p>
+
+async function getCertifications(){
+  const selected=[...document.querySelectorAll('#certFieldGrid .subject-chip.selected')].map(c=>c.textContent.trim());
+  if(selected.length===0){alert('Select at least one field!');return;}
+  const field=selected.join(', ');
+  const budget=document.getElementById('certBudget').value;
+
+
+
+</div>
       <div id="attList"></div>
     </div>
 
